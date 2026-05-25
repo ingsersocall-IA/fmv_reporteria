@@ -3,18 +3,10 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "ng serve --host 0.0.0.0 --port 4200 --proxy-config proxy.conf.json",
     "build": "ng build",
-    "build:prod": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "test:ci": "ng test --watch=false --browsers=ChromeHeadless",
-    "deploy:vercel": "npm run build:prod && vercel --prod",
-    "deploy:netlify": "npm run build:prod && netlify deploy --prod",
-    "deploy:gh-pages": "npm run build:prod && npx angular-cli-ghpages --dir=dist/fmv-reporteria/browser",
-    "docker:build": "docker build -t fmv-reporteria .",
-    "docker:run": "docker run -d -p 8080:80 --name fmv-reporteria fmv-reporteria",
-    "docker:compose": "docker-compose up -d"
+    "test": "ng test"
   },
   "prettier": {
     "printWidth": 100,

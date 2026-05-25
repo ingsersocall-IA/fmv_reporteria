@@ -1,0 +1,44 @@
+<section class="panel">
+  <div class="header-row">
+    <div>
+      <h2>Estado del Sistema</h2>
+      <p class="subtitle">Seguimiento de la carga de datos del flujo FMV</p>
+    </div>
+    <button type="button" class="btn" (click)="refrescar()" [disabled]="cargando">
+      {{ cargando ? 'Actualizando...' : 'Actualizar estado' }}
+    </button>
+  </div>
+
+  <p *ngIf="error" class="error">{{ error }}</p>
+
+  <div *ngIf="estado as e" class="grid">
+    <article class="card">
+      <h3>Ingresos</h3>
+      <p class="value">{{ e.ingresos }}</p>
+    </article>
+
+    <article class="card">
+      <h3>Egresos</h3>
+      <p class="value">{{ e.egresos }}</p>
+    </article>
+
+    <article class="card">
+      <h3>Unidades</h3>
+      <p class="value">{{ e.unidades }}</p>
+    </article>
+
+    <article class="card">
+      <h3>Clasificadores</h3>
+      <p class="value">{{ e.clasificadores }}</p>
+    </article>
+  </div>
+
+  <div *ngIf="estado as e" class="status-box" [class.ok]="e.validacion.completo">
+    {{ e.validacion.completo ? 'Datos completos: listo para generar reportes.' : 'Faltan datos por cargar.' }}
+  </div>
+
+  <div class="actions">
+    <a routerLink="/data-loader" class="link-btn">Ir a Carga de Datos</a>
+    <a routerLink="/reportes" class="link-btn">Ir a Reportes</a>
+  </div>
+</section>

@@ -1,0 +1,199 @@
+<section class="panel">
+  <h2>Export de Reportes</h2>
+  <p class="subtitle">Replica del flujo de macros para generar salidas Excel (consolidado primero, individual después)</p>
+
+  <article class="action-card">
+    <h3>1) Reportes Consolidados</h3>
+    <p class="card-subtitle">Equivalente a `Exportar_ReporteConsolidado_*` del Excel.</p>
+    <button type="button" (click)="descargarConsolidado('ingresos')" [disabled]="cargando">
+      Generar consolidado de ingresos por unidades
+    </button>
+    <button type="button" (click)="descargarConsolidado('egresos')" [disabled]="cargando">
+      Generar consolidado de egresos por unidades
+    </button>
+  </article>
+
+  <article class="action-card individual-card">
+    <h3>2) Reportes Individuales por Unidad</h3>
+    <p class="card-subtitle">Equivalente a `Generar_Reportes_Unidad_Ing_Egr` (`D17` unidad, `C15` fecha tope).</p>
+
+    <div class="params">
+      <label>
+        Unidad (equivalente Export!D17)
+        <select [(ngModel)]="unidadSeleccionada">
+          <option value="">Selecciona una unidad</option>
+          <option *ngFor="let unidad of unidades" [value]="unidad">{{ unidad }}</option>
+        </select>
+        <small *ngIf="unidadSeleccionada === 'GENERAL'" class="hint">GENERAL usa reporte consolidado.</small>
+      </label>
+
+      <label>
+        Fecha tope (equivalente Export!C15)
+        <input type="date" [(ngModel)]="fechaTope" />
+        <small *ngIf="sugerencias?.fechaTopeSugerida" class="hint">
+          Sugerida: {{ sugerencias?.fechaTopeSugerida }}
+        </small>
+      </label>
+    </div>
+
+    <div class="individual-actions">
+      <button type="button" (click)="descargarIndividual('ingresos')" [disabled]="cargando">
+        Generar individual de ingresos
+      </button>
+      <button type="button" (click)="descargarIndividual('egresos')" [disabled]="cargando">
+        Generar individual de egresos
+      </button>
+    </div>
+  </article>
+
+  <div class="tipos-panel">
+    <h3>Tipos de Reporte Detectados en el Excel</h3>
+    <ul>
+      <li>Consolidado Ingresos por Unidades: disponible</li>
+      <li>Consolidado Egresos por Unidades: disponible</li>
+      <li>Individual Ingresos por Unidad (con fecha tope): disponible</li>
+      <li>Individual Egresos por Unidad (con fecha tope): disponible</li>
+      <li>Exportar Excel + PDF (macros): Excel disponible, PDF pendiente</li>
+      <li>Resumen de Ingresos: disponible dinámico</li>
+      <li>Resumen de Egresos: disponible dinámico</li>
+      <li>ReporteBalance: disponible dinámico</li>
+      <li>BALANCIN: disponible dinámico</li>
+    </ul>
+  </div>
+
+  <div *ngIf="sugerencias as s" class="sugerencias">
+    <p>
+      Rango detectado en base: <strong>{{ s.rangoFechas.min || 'N/A' }}</strong> a
+      <strong>{{ s.rangoFechas.max || 'N/A' }}</strong>
+    </p>
+    <div class="chips">
+      <button type="button" *ngFor="let fecha of s.fechasSugeridas" (click)="seleccionarFecha(fecha)" [disabled]="cargando">
+        {{ fecha }}
+      </button>
+    </div>
+  </div>
+
+  <p *ngIf="mensaje" class="ok-msg">{{ mensaje }}</p>
+  <p *ngIf="aviso" class="warn-msg">{{ aviso }}</p>
+  <p *ngIf="error" class="error-msg">{{ error }}</p>
+
+  <div class="analytics-header">
+    <h3>Paneles Dinámicos del Excel</h3>
+    <button type="button" class="refresh-btn" (click)="cargarAnalitica()" [disabled]="cargandoAnalitica">
+      {{ cargandoAnalitica ? 'Actualizando...' : 'Actualizar paneles' }}
+    </button>
+  </div>
+
+  <section class="analytics-grid">
+    <article class="analytic-card" *ngIf="resumenIngresos as r">
+      <h4>Resumen de Ingresos</h4>
+      <div class="kpis">
+        <span>Registros: <strong>{{ r.totales.registros }}</strong></span>
+        <span>Unidades: <strong>{{ r.totales.unidades }}</strong></span>
+        <span>Total: <strong>{{ r.totales.montoTotal | number:'1.2-2' }}</strong></span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Unidad</th>
+              <th>Registros</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of r.porUnidad | slice:0:10">
+              <td>{{ item.unidad }}</td>
+              <td>{{ item.registros }}</td>
+              <td>{{ item.total | number:'1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="analytic-card" *ngIf="resumenEgresos as r">
+      <h4>Resumen de Egresos</h4>
+      <div class="kpis">
+        <span>Registros: <strong>{{ r.totales.registros }}</strong></span>
+        <span>Unidades: <strong>{{ r.totales.unidades }}</strong></span>
+        <span>Total: <strong>{{ r.totales.montoTotal | number:'1.2-2' }}</strong></span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Unidad</th>
+              <th>Registros</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of r.porUnidad | slice:0:10">
+              <td>{{ item.unidad }}</td>
+              <td>{{ item.registros }}</td>
+              <td>{{ item.total | number:'1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="analytic-card" *ngIf="reporteBalance as b">
+      <h4>ReporteBalance</h4>
+      <div class="kpis">
+        <span>Ingresos: <strong>{{ b.totales.totalIngresos | number:'1.2-2' }}</strong></span>
+        <span>Egresos: <strong>{{ b.totales.totalEgresos | number:'1.2-2' }}</strong></span>
+        <span>Neto: <strong>{{ b.totales.balanceNeto | number:'1.2-2' }}</strong></span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Unidad</th>
+              <th>Ingresos</th>
+              <th>Egresos</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of b.porUnidad | slice:0:12">
+              <td>{{ item.unidad }}</td>
+              <td>{{ item.ingresos | number:'1.2-2' }}</td>
+              <td>{{ item.egresos | number:'1.2-2' }}</td>
+              <td [class.neg]="item.balance < 0">{{ item.balance | number:'1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="analytic-card" *ngIf="balancin as b">
+      <h4>BALANCIN</h4>
+      <div class="kpis">
+        <span>Partidas mostradas: <strong>{{ b.porPartida.length }}</strong></span>
+        <span>Unidades críticas: <strong>{{ b.topUnidades.length }}</strong></span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Partida</th>
+              <th>Ingresos</th>
+              <th>Egresos</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of b.porPartida | slice:0:12">
+              <td>{{ item.partida }}</td>
+              <td>{{ item.ingresos | number:'1.2-2' }}</td>
+              <td>{{ item.egresos | number:'1.2-2' }}</td>
+              <td [class.neg]="item.balance < 0">{{ item.balance | number:'1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+</section>

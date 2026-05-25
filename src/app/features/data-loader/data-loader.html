@@ -1,0 +1,54 @@
+<section class="panel">
+  <h2>Actualizar Conexiones (Web)</h2>
+  <p class="subtitle">Equivalente al botón del Excel para recargar `data` y `BD`</p>
+
+  <div class="upload-grid">
+    <article class="upload-card">
+      <h3>Ingresos + Egresos</h3>
+      <p>Archivo formulario con hojas de ingresos y egresos.</p>
+      <input type="file" accept=".xlsx,.xls,.xlsm" (change)="onFileChange('ingresosEgresos', $event)" />
+      <button type="button" (click)="cargarIndividual('ingresosEgresos')" [disabled]="cargando || !archivoIngresosEgresos">
+        Procesar archivo
+      </button>
+      <small *ngIf="archivoIngresosEgresos">{{ archivoIngresosEgresos.name }}</small>
+    </article>
+
+    <article class="upload-card">
+      <h3>BD Unidades</h3>
+      <p>Archivo de catálogo de unidades.</p>
+      <input type="file" accept=".xlsx,.xls,.xlsm" (change)="onFileChange('unidades', $event)" />
+      <button type="button" (click)="cargarIndividual('unidades')" [disabled]="cargando || !archivoUnidades">
+        Procesar archivo
+      </button>
+      <small *ngIf="archivoUnidades">{{ archivoUnidades.name }}</small>
+    </article>
+
+    <article class="upload-card">
+      <h3>BD Clasificadores</h3>
+      <p>Archivo de clasificadores SIAF/MEF.</p>
+      <input type="file" accept=".xlsx,.xls,.xlsm" (change)="onFileChange('clasificadores', $event)" />
+      <button type="button" (click)="cargarIndividual('clasificadores')" [disabled]="cargando || !archivoClasificadores">
+        Procesar archivo
+      </button>
+      <small *ngIf="archivoClasificadores">{{ archivoClasificadores.name }}</small>
+    </article>
+  </div>
+
+  <div class="bulk-actions">
+    <button type="button" class="primary" (click)="actualizarTodo()" [disabled]="cargando">
+      {{ cargando ? 'Procesando...' : 'Actualizar todo (como macro)' }}
+    </button>
+    <button type="button" class="primary auto" (click)="cargarDesdeCarpetasPredeterminadas()" [disabled]="cargando">
+      {{ cargando ? 'Procesando...' : 'Jalar de D:\\ProyectoKevin\\data y \\bd' }}
+    </button>
+    <button type="button" class="secondary" (click)="refrescarEstado()" [disabled]="cargando">Refrescar estado</button>
+  </div>
+
+  <p *ngIf="mensaje" class="ok-msg">{{ mensaje }}</p>
+  <p *ngIf="error" class="error-msg">{{ error }}</p>
+
+  <div *ngIf="estado as e" class="status">
+    <strong>Estado actual:</strong>
+    Ingresos {{ e.ingresos }} | Egresos {{ e.egresos }} | Unidades {{ e.unidades }} | Clasificadores {{ e.clasificadores }}
+  </div>
+</section>

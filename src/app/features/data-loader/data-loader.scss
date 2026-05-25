@@ -1,0 +1,141 @@
+.panel {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.subtitle {
+  margin: 6px 0 14px;
+  color: #64748b;
+}
+
+ol {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  color: #334155;
+}
+
+li + li {
+  margin-top: 8px;
+}
+
+.hint {
+  margin-top: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.upload-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upload-card h3 {
+  margin: 0;
+}
+
+.upload-card p {
+  margin: 0;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.upload-card input[type='file'] {
+  font-size: 0.86rem;
+}
+
+.upload-card button {
+  border: 0;
+  border-radius: 9px;
+  background: #102c47;
+  color: #fff;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.upload-card button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.upload-card small {
+  color: #64748b;
+}
+
+.bulk-actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.primary,
+.secondary {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  background: #802838;
+  color: #fff;
+}
+
+.primary.auto {
+  background: #0f766e;
+}
+
+.secondary {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ok-msg {
+  margin-top: 14px;
+  color: #166534;
+  font-weight: 600;
+}
+
+.error-msg {
+  margin-top: 14px;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.status {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+}

@@ -1,95 +1,127 @@
-# FMV Reportería - Sistema de Reportes Angular
+# FMV Reporteria
 
-Sistema web de reportería para la Facultad de Medicina Veterinaria, migrado desde macros VBA a Angular.
+Sistema de reporteria de ingresos y egresos para la Facultad de Medicina Veterinaria (FMV).
 
-## 🚀 Inicio Rápido
+- **Frontend:** Angular 21+ (puerto `4200`)
+- **Backend:** Express 5 + SQLite (puerto `3000`)
+- **Proxy inverso en desarrollo:** `/api`, `/uploads`, `/reports` desde Angular hacia el backend
 
-### Prerrequisitos
-- Node.js 18+ 
-- npm 9+
+## Requisitos
 
-### Instalación
+- Node.js 20+ (recomendado LTS)
+- npm 10+
+
+## Instalacion
 
 ```bash
-# Instalar dependencias
+# 1. Instalar dependencias del frontend
 npm install
 
-# Iniciar servidor de desarrollo
-npm start
-
-# La aplicación estará disponible en http://localhost:4200
+# 2. Instalar dependencias del backend
+cd backend
+npm install
+cd ..
 ```
 
-## 📁 Estructura del Proyecto
+## Archivos de datos semilla (planillas)
+
+Los siguientes archivos Excel se encuentran en `data/planillas/` y deben ser cargados desde la aplicacion web en el orden indicado:
+
+| Orden | Archivo | Contenido |
+|-------|---------|-----------|
+| 1 | `data/planillas/Unidades_FMV.xlsx` | Catalogo de unidades academicas |
+| 2 | `data/planillas/2025_Clasificadores.xlsx` | Catalogo de clasificadores presupuestales |
+| 3 | `data/planillas/01_Ingresos_Egresos-Formulario.xlsx` | Registro de ingresos y egresos |
+
+Para cargar los datos:
+1. Iniciar el backend y el frontend (ver seccion "Ejecucion en desarrollo")
+2. Abrir `http://localhost:4200`
+3. Ir a la seccion de **Carga de Archivos**
+4. Subir los archivos en el orden indicado arriba
+
+> **Nota:** La base de datos SQLite (`data/fmv_reporteria.db`) se crea automaticamente al iniciar el backend.
+> Las carpetas `backend/uploads/` y `backend/reports/` almacenan archivos temporales y no se suben al repositorio.
+
+## Ejecucion en desarrollo
+
+### Opcion 1: Desarrollo con compilacion automatica (TS backend)
+
+```bash
+# Terminal 1: Iniciar backend con ts-node + nodemon
+cd backend
+npx nodemon --exec ts-node src/app.ts
+```
+
+### Opcion 2: Desarrollo con backend precompilado
+
+```bash
+# Terminal 1: Iniciar backend
+node backend/dist/app.js
+
+# Terminal 2: Iniciar frontend
+npm start
+```
+
+3. Abrir:
+   - Frontend: http://localhost:4200
+   - API directa: http://localhost:3000/api
+   - Estado de carga: http://localhost:4200/api/archivos/estado
+
+## Proxy de desarrollo
+
+El archivo `proxy.conf.json` redirige:
+- `/api` → `http://localhost:3000`
+- `/uploads` → `http://localhost:3000`
+- `/reports` → `http://localhost:3000`
+
+## Scripts principales
+
+- `npm start` — Levanta Angular con proxy en puerto `4200`
+- `npm run build` — Build de produccion del frontend
+- `npm test` — Pruebas del frontend
+
+## Endpoints de la API
+
+| Metodo | Ruta | Descripcion |
+|--------|------|-------------|
+| GET | `/health` | Estado del servidor |
+| GET | `/api` | Informacion de la API |
+| GET | `/api/archivos/estado` | Estado de carga de archivos |
+| POST | `/api/archivos/upload` | Subir archivo Excel (multipart, campo `file`) |
+| GET | `/api/unidades` | Listar unidades |
+| GET | `/api/reportes/ingresos` | Reporte de ingresos |
+| GET | `/api/reportes/egresos` | Reporte de egresos |
+
+## Estructura del proyecto
 
 ```
 fmv-reporteria/
-├── src/
+├── src/                    # Frontend Angular
 │   ├── app/
-│   │   ├── core/              # Servicios, modelos y utilidades core
-│   │   │   ├── services/      # Servicios principales
-│   │   │   ├── models/        # Interfaces y modelos TypeScript
-│   │   │   └── utils/         # Utilidades compartidas
-│   │   ├── features/          # Módulos de funcionalidades
-│   │   │   ├── dashboard/     # Dashboard principal
-│   │   │   ├── reportes/      # Generación de reportes
-│   │   │   ├── data-loader/   # Carga de archivos Excel
-│   │   │   └── configuracion/ # Configuración del sistema
-│   │   └── shared/            # Componentes y pipes compartidos
-│   │       ├── components/
-│   │       └── pipes/
-│   └── assets/
-│       └── excel-templates/   # Plantillas Excel
+│   │   ├── core/           # Modelos, servicios y utilidades
+│   │   └── features/       # Modulos: dashboard, data-loader, reportes
+│   ├── assets/
+│   └── environments/
+├── backend/
+│   ├── src/                # Codigo fuente TypeScript del backend
+│   ├── dist/               # Backend compilado (JavaScript)
+│   ├── uploads/            # Archivos subidos (temporal)
+│   └── reports/            # Reportes generados (temporal)
+├── data/
+│   ├── planillas/          # Archivos Excel semilla para carga inicial
+│   └── fmv_reporteria.db  # Base de datos SQLite (autogenerada)
+├── proxy.conf.json         # Configuracion de proxy para desarrollo
+├── angular.json            # Configuracion de Angular CLI
+└── package.json            # Dependencias y scripts del frontend
 ```
 
-## 🛠️ Tecnologías Utilizadas
+## Variables de entorno (backend)
 
-- **Angular 21** - Framework principal
-- **TypeScript** - Lenguaje de programación
-- **Angular Material** - Componentes UI
-- **ExcelJS** - Lectura y escritura de Excel
-- **xlsx** - Parser de archivos Excel
-- **Chart.js** - Gráficos y visualizaciones
-- **date-fns** - Manejo de fechas
+Crear archivo `.env` en `backend/` si se necesita personalizar:
 
-## 📋 Funcionalidades
-
-- ✅ Carga de archivos Excel (Ingresos/Egresos, Unidades, Clasificadores)
-- ✅ Generación de reportes consolidados por unidades
-- ✅ Generación de reportes individuales por unidad
-- ✅ Exportación a Excel con formato profesional
-- ✅ Dashboard con resumen y gráficos
-
-## 📚 Documentación
-
-Ver la carpeta `propuesta-sistema-balancin/planificacion-angular-reporteria/` para:
-- Plan de desarrollo detallado
-- Mapeo VBA → Angular
-- Checklist de implementación
-
-## 🧪 Testing
-
-```bash
-# Ejecutar tests
-npm test
+```env
+PORT=3000
+NODE_ENV=development
+FRONTEND_URL=http://localhost:4200
+DB_PATH=./data/fmv_reporteria.db
 ```
-
-## 📦 Build
-
-```bash
-# Build para producción
-npm run build
-
-# Los archivos compilados estarán en dist/
-```
-
-## 👥 Desarrollo
-
-Este proyecto migra la funcionalidad de macros VBA a una aplicación web Angular moderna.
-
-**Estado:** En desarrollo - Fase 0 completada
-
----
-
-**Versión:** 0.0.0  
-**Última actualización:** 2025-01-27
